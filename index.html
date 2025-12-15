@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Süper Çarpma Oyunu</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Google Fonts: Poppins ve Quicksand -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<!-- Font Awesome for Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+:root {
+--primary-color: #FF6B6B;
+--secondary-color: #4ECDC4;
+--accent-color: #FFE66D;
+--dark-color: #292f36;
+}
+
+body {
+font-family: 'Quicksand', sans-serif;
+background-color: #FFE53B;
+background-image: linear-gradient(147deg, #FFE53B 0%, #FF2525 74%);
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+/* Fun Background Pattern */
+.pattern-bg {
+background-color: #dfdbe5;
+background-image: url("data:image/svg+xml,%3Csvg width='42' height='44' viewBox='0 0 42 44' xmlns='http://www.w3.org/2000/svg'%3E%3Cg id='Page-1' fill='none' fill-rule='evenodd'%3E%3Cg id='brick-wall' fill='%239C92AC' fill-opacity='0.15'%3E%3Cpath d='M0 0h42v44H0V0zm1 1h40v20H1V1zM0 23h20v20H0V23zm22 0h20v20H22V23z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Font Updates: Poppins for headings/buttons */
+h1, h2, .fun-font {
+font-family: 'Poppins', sans-serif;
+letter-spacing: 0.5px;
+}
+
+/* Card Styles */
+.game-card {
+background: rgba(255, 255, 255, 0.95);
+backdrop-filter: blur(10px);
+border-radius: 30px;
+box-shadow: 0 20px 60px -10px rgba(0,0,0,0.3);
+border: 8px solid #fff;
+}
+
+/* Chalkboard Intro */
+.chalkboard {
+background-color: #34495e;
+background-image: radial-gradient(#2c3e50 30%, transparent 30%), radial-gradient(#2c3e50 30%, transparent 30%);
+background-size: 20px 20px;
+background-position: 0 0, 10px 10px;
+border: 12px solid #E67E22;
+border-radius: 20px;
+box-shadow: inset 0 0 20px rgba(0,0,0,0.5), 0 10px 20px rgba(0,0,0,0.2);
+}
+
+/* Custom Button Styles - Bubble Style */
+.game-btn {
+transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+border-bottom: 6px solid rgba(0,0,0,0.15);
+border-radius: 20px;
+text-shadow: 1px 1px 0 rgba(0,0,0,0.1);
+}
+
+.game-btn:active {
+transform: translateY(4px);
+border-bottom: 0px solid transparent;
+}
+
+.btn-option:nth-child(1) { background-color: #FF9F43; color: white; border-color: #e67e22; }
+.btn-option:nth-child(2) { background-color: #54a0ff; color: white; border-color: #2e86de; }
+.btn-option:nth-child(3) { background-color: #5f27cd; color: white; border-color: #341f97; }
+.btn-option:nth-child(4) { background-color: #1dd1a1; color: white; border-color: #10ac84; }
+
+/* Animations */
+@keyframes bounceIn {
+0% { transform: scale(0.3); opacity: 0; }
+50% { transform: scale(1.05); }
+70% { transform: scale(0.9); }
+100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes floatPoints {
+0% { transform: translateY(0) scale(1); opacity: 1; }
+100% { transform: translateY(-80px) scale(1.5); opacity: 0; }
+}
+
+.animate-bounce-in { animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+
+.score-popup {
+position: absolute;
+font-family: 'Poppins', sans-serif;
+font-weight: 800;
+font-size: 3rem;
+pointer-events: none;
+z-index: 100;
+text-shadow: 2px 2px 0 #fff;
+}
+
+.plus-score { color: #2ecc71; animation: floatPoints 1s ease-out forwards; }
+.minus-score { color: #ff6b6b; animation: floatPoints 1s ease-out forwards; }
+
+.shake { animation: shake 0.5s; }
+@keyframes shake {
+0%, 100% { transform: translateX(0); }
+25% { transform: translateX(-10px) rotate(-5deg); }
+75% { transform: translateX(10px) rotate(5deg); }
+}
+
+/* Progress Bar Striped */
+.progress-striped {
+background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent);
+background-size: 1rem 1rem;
+}
+
+</style>
+</head>
+<body class="pattern-bg flex items-center justify-center p-4">
+
+<!-- GAME CONTAINER -->
+<div id="game-container" class="w-full max-w-xl relative">
+
+<!-- INTRO SCREEN -->
+<div id="intro-screen" class="chalkboard p-8 text-center flex flex-col items-center justify-center min-h-[450px] relative overflow-hidden">
+<!-- Decorative Elements -->
+<div class="absolute top-2 left-2 text-4xl transform -rotate-12 opacity-50">✏️</div>
+<div class="absolute bottom-2 right-2 text-4xl transform rotate-12 opacity-50">📐</div>
+
+<h1 class="text-4xl md:text-5xl mb-2 text-white fun-font drop-shadow-md font-bold">ÇARPMA<br>KAHRAMANI</h1>
+<p class="text-yellow-300 text-lg mb-8 font-bold tracking-widest">4. SINIF MACERASI</p>
+
+<div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 text-left w-full mb-8 border-2 border-white/20">
+<div class="flex items-center mb-3 text-white text-lg">
+<span class="bg-green-500 rounded-full w-8 h-8 flex items-center justify-center mr-3 shadow-lg"><i class="fas fa-check"></i></span>
+<span class="font-bold">Doğru:</span> <span class="ml-auto text-green-300 font-black text-2xl">+10</span>
+</div>
+<div class="flex items-center mb-3 text-white text-lg">
+<span class="bg-red-500 rounded-full w-8 h-8 flex items-center justify-center mr-3 shadow-lg"><i class="fas fa-times"></i></span>
+<span class="font-bold">Yanlış:</span> <span class="ml-auto text-red-300 font-black text-2xl">-5</span>
+</div>
+<div class="flex items-center text-white text-lg">
+<span class="bg-pink-500 rounded-full w-8 h-8 flex items-center justify-center mr-3 shadow-lg"><i class="fas fa-heart"></i></span>
+<span class="font-bold">Can Hakkı:</span> <span class="ml-auto text-pink-300 font-black text-2xl">4</span>
+</div>
+</div>
+
+<button onclick="startGame()" class="bg-yellow-400 hover:bg-yellow-300 text-yellow-900 text-2xl font-bold py-4 px-12 rounded-full shadow-[0_6px_0_rgb(180,83,9)] game-btn transform hover:scale-105 active:scale-95 transition-transform fun-font">
+BAŞLA! 🚀
+</button>
+</div>
+
+<!-- GAMEPLAY SCREEN -->
+<div id="game-screen" class="hidden game-card overflow-hidden animate-bounce-in relative">
+
+<!-- Top Bar -->
+<div class="bg-indigo-600 p-4 flex justify-between items-center shadow-lg relative z-20">
+<div class="flex items-center">
+<div class="bg-indigo-800 rounded-xl px-4 py-2 flex items-center shadow-inner border border-indigo-500">
+<i class="fas fa-star text-yellow-400 text-xl mr-2 animate-pulse"></i>
+<span id="score-display" class="text-white font-bold text-2xl fun-font">0</span>
+</div>
+</div>
+<div class="flex space-x-1 bg-indigo-800/50 p-2 rounded-xl" id="hearts-container">
+<!-- Hearts will be injected here -->
+</div>
+</div>
+
+<!-- Progress Bar -->
+<div class="w-full bg-gray-200 h-4 border-b border-gray-300">
+<div id="progress-bar" class="bg-yellow-400 h-4 transition-all duration-500 progress-striped" style="width: 0%"></div>
+</div>
+
+<!-- Question Area -->
+<div class="p-6 md:p-10 text-center relative z-10 flex flex-col justify-center min-h-[250px]">
+<!-- Etiket kaldırıldı -->
+
+<h2 id="question-text" class="text-4xl md:text-5xl text-gray-800 mb-8 flex items-center justify-center leading-tight drop-shadow-sm font-bold">
+Soru?
+</h2>
+
+<!-- Feedback Layer -->
+<div id="feedback-container" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-full pointer-events-none flex justify-center items-center"></div>
+
+<!-- Options -->
+<div class="grid grid-cols-2 gap-4 md:gap-6 mt-auto" id="options-container">
+<!-- Options injected via JS -->
+</div>
+</div>
+
+<!-- Cute decoration -->
+<div class="absolute bottom-0 left-0 w-full h-2 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400"></div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen" class="hidden game-card p-10 text-center animate-bounce-in border-t-8 border-yellow-400">
+<div id="result-icon" class="text-7xl mb-4 transform hover:scale-110 transition-transform duration-300">
+🏆
+</div>
+<h2 id="result-title" class="text-4xl text-gray-800 mb-2 fun-font text-indigo-900 font-bold">Sonuç</h2>
+<p class="text-gray-500 font-bold mb-8">Oyun tamamlandı!</p>
+
+<div class="bg-blue-50 rounded-3xl p-6 mb-8 border-4 border-blue-100 shadow-inner">
+<div class="text-6xl text-blue-600 mb-2 fun-font font-bold" id="final-score">0</div>
+<div class="text-xs text-blue-400 font-black uppercase tracking-[0.2em]">TOPLAM PUAN</div>
+</div>
+
+<div class="flex justify-center space-x-4 mb-8">
+<div class="bg-green-100 p-4 rounded-2xl w-1/2 border-2 border-green-200">
+<div class="text-2xl font-bold text-green-600" id="final-correct">0</div>
+<div class="text-xs text-green-500 font-bold">DOĞRU</div>
+</div>
+<div class="bg-red-100 p-4 rounded-2xl w-1/2 border-2 border-red-200">
+<div class="text-2xl font-bold text-red-600" id="final-wrong">0</div>
+<div class="text-xs text-red-500 font-bold">YANLIŞ</div>
+</div>
+</div>
+
+<button onclick="startGame()" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white text-2xl font-bold py-4 rounded-2xl shadow-[0_6px_0_rgb(55,48,163)] game-btn fun-font">
+TEKRAR OYNA 🔄
+</button>
+</div>
+
+</div>
+
+<script>
+// --- ZORLAŞTIRILMIŞ 4. SINIF SORU BANKASI ---
+const allQuestions = [
+// 2 Basamak x 2 Basamak
+{ q: '24 x 15 işleminin sonucu kaçtır?', a: 360, options: [340, 360, 380, 240] },
+{ q: '16 x 12 işleminin sonucu kaçtır?', a: 192, options: [182, 192, 202, 160] },
+{ q: '25 x 25 işleminin sonucu kaçtır?', a: 625, options: [525, 600, 625, 650] },
+{ q: '32 x 11 işleminin sonucu kaçtır?', a: 352, options: [342, 352, 362, 332] },
+
+// 3 Basamak x 1 Basamak (Eldeli/Zor)
+{ q: '128 x 6 işleminin sonucu kaçtır?', a: 768, options: [728, 748, 768, 648] },
+{ q: '275 x 4 işleminin sonucu kaçtır?', a: 1100, options: [1000, 1100, 1200, 1080] },
+{ q: '9 x 345 işleminin sonucu kaçtır?', a: 3105, options: [3105, 3005, 3155, 3065] },
+
+// Zihinden ve Kısa Yol (Büyük Sayılar)
+{ q: '45 x 100 işleminin sonucu nedir?', a: 4500, options: [450, 4500, 4050, 45000] },
+{ q: '20 x 50 işleminin sonucu kaçtır?', a: 1000, options: [100, 500, 1000, 2000] },
+{ q: '800 x 5 işleminin sonucu kaçtır?', a: 4000, options: [400, 4000, 3500, 4500] },
+
+// Problemler (Daha zor)
+{ q: 'Bir mont 450 TL. 3 mont alan biri kaç TL öder?', a: 1350, options: [1250, 1350, 1450, 1300] },
+{ q: 'Bir okulda 18 sınıf var. Her sınıfta 20 öğrenci varsa toplam kaç öğrenci vardır?', a: 360, options: [340, 360, 380, 400] },
+{ q: 'Günde 45 sayfa kitap okuyan Ayşe, 10 günde kaç sayfa okur?', a: 450, options: [405, 450, 500, 440] },
+{ q: 'Tanesi 15 TL olan kalemlerden 2 düzine alırsam kaç TL öderim? (1 Düzine = 12)', a: 360, options: [180, 240, 360, 300] },
+
+// Tahmin ve Kavramlar
+{ q: '49 x 21 işleminin tahmini sonucu (yuvarlayarak) kaçtır?', a: 1000, options: [800, 1000, 1200, 900] },
+{ q: 'Çarpma işleminde "0" (sıfır) sayısı nasıl bir elemandır?', a: 'Yutan', options: ['Etkisiz', 'Yutan', 'Toplam', 'Bölünen'] },
+{ q: 'Bir sayıyı 1000 ile çarpmak için sağına kaç sıfır ekleriz?', a: 3, options: [1, 2, 3, 4] },
+{ q: 'Hangi sayının 1 ile çarpımı kendisine eşit DEĞİLDİR?', a: 'Yoktur', options: ['0', '1', '100', 'Yoktur'] },
+{ q: '235 x 876 x 0 x 12 işleminin sonucu kaçtır?', a: 0, options: [2350, 1000, 0, 1] }
+];
+
+// --- DEĞİŞKENLER ---
+let currentQuestions = [];
+let score = 0;
+let lives = 4;
+let currentQIndex = 0;
+let correctCount = 0;
+let wrongCount = 0;
+
+// --- ELEMENTLER ---
+const introScreen = document.getElementById('intro-screen');
+const gameScreen = document.getElementById('game-screen');
+const resultScreen = document.getElementById('result-screen');
+const questionText = document.getElementById('question-text');
+const optionsContainer = document.getElementById('options-container');
+const scoreDisplay = document.getElementById('score-display');
+const heartsContainer = document.getElementById('hearts-container');
+const feedbackContainer = document.getElementById('feedback-container');
+const progressBar = document.getElementById('progress-bar');
+
+function shuffleArray(array) {
+for (let i = array.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[array[i], array[j]] = [array[j], array[i]];
+}
+return array;
+}
+
+function startGame() {
+score = 0;
+lives = 4;
+currentQIndex = 0;
+correctCount = 0;
+wrongCount = 0;
+
+// Tüm soruları karıştır ve kullan
+currentQuestions = shuffleArray([...allQuestions]); 
+
+updateScore();
+updateHearts();
+
+introScreen.classList.add('hidden');
+resultScreen.classList.add('hidden');
+gameScreen.classList.remove('hidden');
+
+loadQuestion();
+}
+
+function updateScore() {
+scoreDisplay.textContent = score;
+}
+
+function updateHearts() {
+heartsContainer.innerHTML = '';
+for (let i = 0; i < 4; i++) {
+const heart = document.createElement('i');
+// Can varsa pembe kalp, yoksa gri kırık kalp
+if (i < lives) {
+heart.className = 'fas fa-heart text-2xl text-pink-500 mx-1 drop-shadow-sm transition-transform hover:scale-110';
+} else {
+heart.className = 'fas fa-heart-broken text-2xl text-gray-400 mx-1 opacity-50';
+}
+heartsContainer.appendChild(heart);
+}
+}
+
+function loadQuestion() {
+if (currentQIndex >= currentQuestions.length || lives <= 0) {
+endGame();
+return;
+}
+
+const q = currentQuestions[currentQIndex];
+
+// Soru Animasyonu
+questionText.classList.remove('animate-bounce-in');
+void questionText.offsetWidth; // reflow
+questionText.classList.add('animate-bounce-in');
+
+questionText.innerText = q.q;
+// Etiket güncelleme kodu kaldırıldı
+
+// Progress Bar
+const progress = ((currentQIndex) / currentQuestions.length) * 100;
+progressBar.style.width = `${progress}%`;
+
+const shuffledOptions = shuffleArray([...q.options]);
+
+optionsContainer.innerHTML = '';
+shuffledOptions.forEach(opt => {
+const btn = document.createElement('button');
+btn.className = 'btn-option text-2xl font-bold py-6 rounded-2xl shadow-md game-btn w-full h-full fun-font'; // fun-font eklendi
+btn.innerText = opt;
+btn.onclick = () => checkAnswer(opt, q.a, btn);
+optionsContainer.appendChild(btn);
+});
+}
+
+function showFeedback(text, type) {
+const feedback = document.createElement('div');
+feedback.innerHTML = text; // HTML support for icons
+feedback.className = `score-popup ${type === 'positive' ? 'plus-score' : 'minus-score'}`;
+feedbackContainer.appendChild(feedback);
+
+setTimeout(() => {
+feedback.remove();
+}, 1000);
+}
+
+function checkAnswer(selected, correct, btnElement) {
+const buttons = optionsContainer.querySelectorAll('button');
+buttons.forEach(b => b.disabled = true);
+
+if (selected === correct) {
+// DOĞRU
+score += 10;
+correctCount++;
+btnElement.style.backgroundColor = '#2ecc71';
+btnElement.style.borderColor = '#27ae60';
+btnElement.innerHTML = `<i class="fas fa-check-circle animate-bounce"></i> ${selected}`;
+
+showFeedback('+10 🌟', 'positive');
+updateScore();
+
+setTimeout(() => {
+currentQIndex++;
+loadQuestion();
+}, 1200);
+
+} else {
+// YANLIŞ
+score -= 5;
+lives--;
+wrongCount++;
+btnElement.style.backgroundColor = '#ff6b6b';
+btnElement.style.borderColor = '#c0392b';
+btnElement.classList.add('shake');
+
+// Doğru cevabı göster
+buttons.forEach(b => {
+if (b.innerText == correct) {
+b.style.backgroundColor = '#2ecc71';
+b.style.borderColor = '#27ae60';
+b.style.transform = 'scale(1.05)';
+} else if (b !== btnElement) {
+b.style.opacity = '0.5';
+}
+});
+
+showFeedback('-5 💔', 'negative');
+updateHearts();
+updateScore();
+
+if (lives === 0) {
+setTimeout(endGame, 1500);
+} else {
+setTimeout(() => {
+currentQIndex++;
+loadQuestion();
+}, 2000);
+}
+}
+}
+
+function endGame() {
+gameScreen.classList.add('hidden');
+resultScreen.classList.remove('hidden');
+
+// Sayaç efekti
+animateValue("final-score", 0, score, 1000);
+
+document.getElementById('final-correct').innerText = correctCount;
+document.getElementById('final-wrong').innerText = wrongCount;
+
+const resultTitle = document.getElementById('result-title');
+const resultIcon = document.getElementById('result-icon');
+
+if (lives === 0) {
+resultTitle.innerText = "Ah, Olamaz!";
+resultIcon.innerText = '🥺';
+resultTitle.className = "text-4xl text-red-500 mb-2 fun-font font-bold";
+} else if (score >= 150) { // Daha yüksek skor hedefi çünkü soru sayısı arttı
+resultTitle.innerText = "Efsanesin!";
+resultIcon.innerText = '🦄';
+resultTitle.className = "text-4xl text-purple-600 mb-2 fun-font font-bold";
+} else if (score >= 80) {
+resultTitle.innerText = "Harikasın!";
+resultIcon.innerText = '🎉';
+resultTitle.className = "text-4xl text-green-600 mb-2 fun-font font-bold";
+} else {
+resultTitle.innerText = "Güzel Deneme!";
+resultIcon.innerText = '🎈';
+resultTitle.className = "text-4xl text-blue-600 mb-2 fun-font font-bold";
+}
+}
+
+// Skor sayma animasyonu
+function animateValue(id, start, end, duration) {
+if (start === end) return;
+const range = end - start;
+let current = start;
+const increment = end > start ? 1 : -1;
+const stepTime = Math.abs(Math.floor(duration / range));
+const obj = document.getElementById(id);
+const timer = setInterval(function() {
+current += increment;
+obj.innerHTML = current;
+if (current == end) {
+clearInterval(timer);
+}
+}, stepTime);
+}
+</script>
+</body>
+</html>
